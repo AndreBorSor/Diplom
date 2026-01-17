@@ -1,0 +1,63 @@
+{% load humanize %}
+{% if complaints %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Машина</th>
+                <th>Дата отказа</th>
+                <th>Наработка, м/час</th>
+                <th>Узел отказа</th>
+                <th>Описание отказа</th>
+                <th>Способ восстановления</th>
+                <th>Запасные части</th>
+                <th>Дата восстановления</th>
+                <th>Время простоя</th>
+                {% if can_edit %}
+                    <th>Действия</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for complaint in complaints %}
+                <tr>
+                    <td>
+                        <a href="{% url 'catalog:machine_detail' complaint.machine.pk %}?tab=complaints" class="row-link">
+                            {{ complaint.machine.factory_number }}
+                        </a>
+                    </td>
+                    <td>{{ complaint.failure_date|date:"d.m.Y H:i" }}</td>
+                    <td>{{ complaint.operating_time|intcomma }}</td>
+                    <td>{{ complaint.failure_node.name }}</td>
+                    <td>{{ complaint.description|truncatechars:50 }}</td>
+                    <td>{{ complaint.recovery_method.name }}</td>
+                    <td>{{ complaint.spare_parts|truncatechars:50|default:"-" }}</td>
+                    <td>{{ complaint.recovery_date|date:"d.m.Y H:i" }}</td>
+                    <td>{{ complaint.downtime }} дн.</td>
+                    {% if can_edit %}
+                        <td class="actions">
+                            <a href="{% url 'catalog:complaint_update' complaint.pk %}" class="action-btn edit">Ред.</a>
+                        </td>
+                    {% endif %}
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    {% if is_paginated %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}&tab=complaints{% for key, value in request.GET.items %}{% if key != 'page' and key != 'tab' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="page-link">←</a>
+            {% endif %}
+            
+            <span class="current-page">
+                Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+            </span>
+            
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&tab=complaints{% for key, value in request.GET.items %}{% if key != 'page' and key != 'tab' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="page-link">→</a>
+            {% endif %}
+        </div>
+    {% endif %}
+{% else %}
+    <p class="no-data">Нет данных о рекламациях</p>
+{% endif %}

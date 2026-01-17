@@ -1,0 +1,40 @@
+{% load static %}
+<header class="header">
+    <div class="header-top">
+        <div class="logo">
+            <img src="{% static 'img/logo.png' %}" alt="Силант" class="logo-img">
+        </div>
+        
+        <div class="header-contacts">
+            <span class="phone">+7-8352-20-12-09</span>
+            <span class="telegram">telegram</span>
+        </div>
+        
+        <div class="header-auth">
+            {% if user.is_authenticated %}
+                <div class="user-info">
+                    <span class="user-role">{{ user.get_role_display }}</span>
+                    {% if user.company %}
+                        <span class="user-company">{{ user.company }}</span>
+                    {% endif %}
+                    <form method="post" action="{% url 'account_logout' %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="logout-btn">Выйти</button>
+                    </form>
+                </div>
+            {% else %}
+                <a href="{% url 'account_login' %}" class="login-btn">Авторизация</a>
+            {% endif %}
+        </div>
+    </div>
+    
+    {% if not user.is_authenticated %}
+    <div class="header-banner">
+        <h1>Электронная сервисная книжка "Мой Силант"</h1>
+    </div>
+    {% else %}
+    <div class="header-banner">
+        <h1>Электронная сервисная книжка "Мой Силант"</h1>
+    </div>
+    {% endif %}
+</header>

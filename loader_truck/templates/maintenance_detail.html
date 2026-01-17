@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Информация о проведённом ТО{% endblock %}
+
+{% block content %}
+<main>
+    <section class="machine-detail">
+        <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 12px;">
+            <a href="{% url 'catalog:machine-detail' maintenance.machine.pk %}?tab=maintenances" class="back-link">
+                ← К машине и списку ТО
+            </a>
+            <span style="font-size: 16px; font-weight: 600;">
+                Машина {{ maintenance.machine.factory_number }} ({{ maintenance.machine.machine_model }})
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                ТО от {{ maintenance.date|date:"d.m.Y" }}
+            </span>
+        </div>
+
+        <div class="cabinet-header" style="margin-bottom: 12px;">
+            <h2>Информация о проведённом ТО</h2>
+            <p>Детальная информация о техническом обслуживании техники</p>
+        </div>
+
+        <div class="horizontal-table-container">
+            <table class="horizontal-data-table">
+                <thead>
+                    <tr>
+                        <th>Дата ТО</th>
+                        <th>Вид ТО</th>
+                        <th>Наработка, м/час</th>
+                        <th>№ заказ-наряда</th>
+                        <th>Дата заказ-наряда</th>
+                        <th>Сервисная компания</th>
+                        <th>Описание (заглушка API)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>{{ maintenance.date|date:"d.m.Y" }}</td>
+                        <td>{{ maintenance.type }}</td>
+                        <td>{{ maintenance.operating_time }}</td>
+                        <td>{{ maintenance.order_number }}</td>
+                        <td>{{ maintenance.order_date|date:"d.m.Y" }}</td>
+                        <td>{{ maintenance.service_company }}</td>
+                        <td>Вывод текста описания – {{ maintenance.type }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+{% endblock %}

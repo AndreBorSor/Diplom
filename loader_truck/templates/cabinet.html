@@ -1,0 +1,406 @@
+<!-- templates/cabinet.html -->
+
+{% extends "base.html" %}
+
+{% block content %}
+<main>
+    <div class="cabinet-header">
+        <p>
+            Вы вошли как:
+            {% if request.user.is_superuser or request.user.is_staff %}
+                Менеджер (ЧЗСА)
+            {% elif request.user.is_service %}
+                Сервисная компания
+            {% elif request.user.is_client %}
+                Клиент
+            {% else %}
+                Пользователь
+            {% endif %}
+        </p>
+    </div>
+
+    <div class="tabs">
+        <div class="tab-nav">
+            <a href="?tab=machines"
+               class="tab-btn {% if active_tab == 'machines' %}active{% endif %}">
+                Общая инфо
+            </a>
+            <a href="?tab=maintenances"
+               class="tab-btn {% if active_tab == 'maintenances' %}active{% endif %}">
+                ТО
+            </a>
+            <a href="?tab=complaints"
+               class="tab-btn {% if active_tab == 'complaints' %}active{% endif %}">
+                Рекламации
+            </a>
+        </div>
+
+        <div class="tab-content">
+
+            <div class="tab-pane {% if active_tab == 'machines' %}active{% endif %}">
+                <div class="table-controls">
+                    <div>
+                        Информация о комплектации и технических характеристиках Вашей техники
+                    </div>
+                    {% if request.user.is_superuser or request.user.is_staff or request.user.is_manager %}
+                        <a href="{% url 'catalog:machine-create' %}" class="btn-add">
+                            Добавить машину
+                        </a>
+                    {% endif %}
+                </div>
+
+                <form method="get"
+                      class="filter-form"
+                      style="margin-bottom: 10px; display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; font-size:13px;">
+                    <input type="hidden" name="tab" value="machines">
+
+                    <div class="filter-group">
+                        <label class="filter-label" for="machine_model">Модель техники</label><br>
+                        <input id="machine_model"
+                               type="text"
+                               name="machine_model"
+                               class="filter-input"
+                               value="{{ request.GET.machine_model }}">
+                    </div>
+
+                    <div class="filter-group">
+                        <label class="filter-label" for="engine_model">Модель двигателя</label><br>
+                        <input id="engine_model"
+                               type="text"
+                               name="engine_model"
+                               class="filter-input"
+                               value="{{ request.GET.engine_model }}">
+                    </div>
+
+                    <div class="filter-group">
+                        <label class="filter-label" for="transmission_model">Модель трансмиссии</label><br>
+                        <input id="transmission_model"
+                               type="text"
+                               name="transmission_model"
+                               class="filter-input"
+                               value="{{ request.GET.transmission_model }}">
+                    </div>
+
+                    <div class="filter-group">
+                        <label class="filter-label" for="drive_axle_model">Модель ведущего моста</label><br>
+                        <input id="drive_axle_model"
+                               type="text"
+                               name="drive_axle_model"
+                               class="filter-input"
+                               value="{{ request.GET.drive_axle_model }}">
+                    </div>
+
+                    <div class="filter-group">
+                        <label class="filter-label" for="steering_axle_model">Модель управляемого моста</label><br>
+                        <input id="steering_axle_model"
+                               type="text"
+                               name="steering_axle_model"
+                               class="filter-input"
+                               value="{{ request.GET.steering_axle_model }}">
+                    </div>
+
+                    <button type="submit" class="filter-btn">Фильтр</button>
+                    <a href="?tab=machines" class="filter-reset">Сбросить</a>
+                </form>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>№</th>
+                            <th>Зав. № машины</th>
+                            <th>Модель техники</th>
+                            <th>Модель двигателя</th>
+                            <th>Зав. № двигателя</th>
+                            <th>Модель трансмиссии</th>
+                            <th>Зав. № трансмиссии</th>
+                            <th>Сервисная компания</th>
+                            <th>Клиент</th>
+                            <th>Дата отгрузки с завода</th>
+                            {% if request.user.is_superuser or request.user.is_staff or request.user.is_manager %}
+                                <th>Действия</th>
+                            {% endif %}
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for machine in machines %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'catalog:machine-detail' machine.pk %}?tab=info">
+                                        {{ forloop.counter }}
+                                    </a>
+                                </td>
+                                <td>{{ machine.factory_number }}</td>
+
+                                <td>
+                                    {% if machine.machine_model_id %}
+                                        <a href="{% url 'catalog:property-detail' 'machine_model' machine.machine_model_id %}?next={{ request.get_full_path|urlencode }}">
+                                            {{ machine.machine_model }}
+                                        </a>
+                                    {% else %}
+                                        {{ machine.machine_model }}
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if machine.engine_model_id %}
+                                        <a href="{% url 'catalog:property-detail' 'engine_model' machine.engine_model_id %}?next={{ request.get_full_path|urlencode }}">
+                                            {{ machine.engine_model }}
+                                        </a>
+                                    {% else %}
+                                        {{ machine.engine_model }}
+                                    {% endif %}
+                                </td>
+
+                                <td>{{ machine.engine_factory_number }}</td>
+
+                                <td>
+                                    {% if machine.transmission_model_id %}
+                                        <a href="{% url 'catalog:property-detail' 'transmission_model' machine.transmission_model_id %}?next={{ request.get_full_path|urlencode }}">
+                                            {{ machine.transmission_model }}
+                                        </a>
+                                    {% else %}
+                                        {{ machine.transmission_model }}
+                                    {% endif %}
+                                </td>
+
+                                <td>{{ machine.transmission_factory_number }}</td>
+
+                                <td>{{ machine.service_company }}</td>
+                                <td>{{ machine.client }}</td>
+                                <td>{{ machine.shipping_date|date:"d.m.Y" }}</td>
+
+                                {% if request.user.is_superuser or request.user.is_staff or request.user.is_manager %}
+                                    <td class="actions">
+                                        <a href="{% url 'catalog:machine-edit' machine.pk %}" class="action-btn edit">
+                                            Редактировать
+                                        </a>
+                                    </td>
+                                {% endif %}
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="{% if request.user.is_superuser or request.user.is_staff or request.user.is_manager %}11{% else %}10{% endif %}" class="no-data">
+                                    Нет машин для отображения.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="tab-pane {% if active_tab == 'maintenances' %}active{% endif %}">
+                <div class="table-controls">
+                    <div>
+                        Информация о проведённых ТО Вашей техники
+                    </div>
+                    {% if can_edit %}
+                        <a href="{% url 'catalog:maintenance-create' %}" class="btn-add">
+                            Добавить ТО
+                        </a>
+                    {% endif %}
+                </div>
+
+                <form method="get"
+                      class="filter-form"
+                      style="margin-bottom: 10px; display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; font-size:13px;">
+                    <input type="hidden" name="tab" value="maintenances">
+
+                    <div class="filter-group">
+                        <label class="filter-label" for="maintenance_type">Вид ТО</label><br>
+                        <input id="maintenance_type"
+                               type="text"
+                               name="maintenance_type"
+                               class="filter-input"
+                               value="{{ request.GET.maintenance_type }}">
+                    </div>
+
+                    <div class="filter-group">
+                        <label class="filter-label" for="factory_number">Зав. номер машины</label><br>
+                        <input id="factory_number"
+                               type="text"
+                               name="factory_number"
+                               class="filter-input"
+                               value="{{ request.GET.factory_number }}">
+                    </div>
+
+                    <div class="filter-group">
+                        <label class="filter-label" for="maintenance_service_company">Сервисная компания</label><br>
+                        <input id="maintenance_service_company"
+                               type="text"
+                               name="service_company"
+                               class="filter-input"
+                               value="{{ request.GET.service_company }}">
+                    </div>
+
+                    <button type="submit" class="filter-btn">Фильтр</button>
+                    <a href="?tab=maintenances" class="filter-reset">Сбросить</a>
+                </form>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>№</th>
+                            <th>Машина (заводской номер)</th>
+                            <th>Дата ТО</th>
+                            <th>Вид ТО</th>
+                            <th>Наработка, м/час</th>
+                            <th>№ заказ-наряда</th>
+                            <th>Дата заказ-наряда</th>
+                            <th>Сервисная компания</th>
+                            {% if can_edit %}
+                                <th>Действия</th>
+                            {% endif %}
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for maintenance in maintenances %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'catalog:maintenance-detail' maintenance.pk %}">
+                                        {{ forloop.counter }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'catalog:machine-detail' maintenance.machine.pk %}?tab=maintenances">
+                                        {{ maintenance.machine.factory_number }}
+                                    </a>
+                                </td>
+                                <td>{{ maintenance.date|date:"d.m.Y" }}</td>
+                                <td>{{ maintenance.type }}</td>
+                                <td>{{ maintenance.operating_time }}</td>
+                                <td>{{ maintenance.order_number }}</td>
+                                <td>{{ maintenance.order_date|date:"d.m.Y" }}</td>
+                                <td>{{ maintenance.service_company }}</td>
+                                {% if can_edit %}
+                                    <td class="actions">
+                                        <a href="{% url 'catalog:maintenance-edit' maintenance.pk %}" class="action-btn edit">
+                                            Редактировать
+                                        </a>
+                                    </td>
+                                {% endif %}
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="{% if can_edit %}9{% else %}8{% endif %}" class="no-data">
+                                    Нет данных о проведенных ТО.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="tab-pane {% if active_tab == 'complaints' %}active{% endif %}">
+                <div class="table-controls">
+                    <div>
+                        Информация о рекламациях по Вашей технике
+                    </div>
+                    {% if can_edit %}
+                        <a href="{% url 'catalog:complaint-create' %}" class="btn-add">
+                            Добавить рекламацию
+                        </a>
+                    {% endif %}
+                </div>
+
+                <form method="get"
+                      class="filter-form"
+                      style="margin-bottom: 10px; display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; font-size:13px;">
+                    <input type="hidden" name="tab" value="complaints">
+
+                    <div class="filter-group">
+                        <label class="filter-label" for="failure_node">Узел отказа</label><br>
+                        <input id="failure_node"
+                               type="text"
+                               name="failure_node"
+                               class="filter-input"
+                               value="{{ request.GET.failure_node }}">
+                    </div>
+
+                    <div class="filter-group">
+                        <label class="filter-label" for="recovery_method">Способ восстановления</label><br>
+                        <input id="recovery_method"
+                               type="text"
+                               name="recovery_method"
+                               class="filter-input"
+                               value="{{ request.GET.recovery_method }}">
+                    </div>
+
+                    <div class="filter-group">
+                        <label class="filter-label" for="complaint_service_company">Сервисная компания</label><br>
+                        <input id="complaint_service_company"
+                               type="text"
+                               name="service_company"
+                               class="filter-input"
+                               value="{{ request.GET.service_company }}">
+                    </div>
+
+                    <button type="submit" class="filter-btn">Фильтр</button>
+                    <a href="?tab=complaints" class="filter-reset">Сбросить</a>
+                </form>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>№</th>
+                            <th>Машина (заводской номер)</th>
+                            <th>Дата отказа</th>
+                            <th>Наработка, м/час</th>
+                            <th>Узел отказа</th>
+                            <th>Описание отказа</th>
+                            <th>Способ восстановления</th>
+                            <th>Используемые запасные части</th>
+                            <th>Дата восстановления</th>
+                            <th>Время простоя техники</th>
+                            <th>Сервисная компания</th>
+                            {% if can_edit %}
+                                <th>Действия</th>
+                            {% endif %}
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for complaint in complaints %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>
+                                    <a href="{% url 'catalog:machine-detail' complaint.machine.pk %}?tab=complaints">
+                                        {{ complaint.machine.factory_number }}
+                                    </a>
+                                </td>
+                                <td>{{ complaint.failure_date|date:"d.m.Y" }}</td>
+                                <td>{{ complaint.operating_time }}</td>
+                                <td>{{ complaint.failure_node }}</td>
+                                <td>{{ complaint.description }}</td>
+                                <td>{{ complaint.recovery_method }}</td>
+                                <td>{{ complaint.spare_parts }}</td>
+                                <td>{{ complaint.recovery_date|date:"d.m.Y" }}</td>
+                                <td>{{ complaint.downtime }}</td>
+                                <td>{{ complaint.service_company }}</td>
+                                {% if can_edit %}
+                                    <td class="actions">
+                                        <a href="{% url 'catalog:complaint-edit' complaint.pk %}" class="action-btn edit">
+                                            Редактировать
+                                        </a>
+                                    </td>
+                                {% endif %}
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="{% if can_edit %}12{% else %}11{% endif %}" class="no-data">
+                                    Нет данных о рекламациях.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</main>
+{% endblock %}

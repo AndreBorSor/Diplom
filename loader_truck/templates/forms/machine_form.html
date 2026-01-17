@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}Машина - Мой Силант{% endblock %}
+
+{% block content %}
+<main>
+    <div class="cabinet-header">
+        <h2>{% if form.instance.pk %}Редактирование машины{% else %}Добавление машины{% endif %}</h2>
+        <p>Форма для внесения и изменения данных по технике</p>
+    </div>
+
+    <div class="table-container" style="max-height:none;">
+        <form method="post" class="login-form-card" style="max-width: 800px; margin: 0 auto;">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="login-error">
+                    <div class="error-icon">!</div>
+                    <div class="error-message">
+                        <strong>Ошибка сохранения</strong>
+                        <p>{{ form.non_field_errors }}</p>
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="form-group-card">
+                <label class="form-label">Заводской номер</label>
+                {{ form.factory_number }}
+                {% for error in form.factory_number.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group-card">
+                <label class="form-label">Модель техники</label>
+                {{ form.machine_model }}
+                {% for error in form.machine_model.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group-card">
+                <label class="form-label">Модель двигателя</label>
+                {{ form.engine_model }}
+                {% for error in form.engine_model.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group-card">
+                <label class="form-label">Зав. № двигателя</label>
+                {{ form.engine_factory_number }}
+                {% for error in form.engine_factory_number.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group-card">
+                <label class="form-label">Модель трансмиссии</label>
+                {{ form.transmission_model }}
+                {% for error in form.transmission_model.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group-card">
+                <label class="form-label">Зав. № трансмиссии</label>
+                {{ form.transmission_factory_number }}
+                {% for error in form.transmission_factory_number.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group-card">
+                <label class="form-label">Модель ведущего моста</label>
+                {{ form.drive_axle_model }}
+                {% for error in form.drive_axle_model.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group-card">
+                <label class="form-label">Зав. № ведущего моста</label>
+                {{ form.drive_axle_factory_number }}
+                {% for error in form.drive_axle_factory_number.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group-card">
+                <label class="form-label">Модель управляемого моста</label>
+                {{ form.steering_axle_model }}
+                {% for error in form.steering_axle_model.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group-card">
+                <label class="form-label">Зав. № управляемого моста</label>
+                {{ form.steering_axle_factory_number }}
+                {% for error in form.steering_axle_factory_number.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group-card">
+                <label class="form-label">Договор поставки №, дата</label>
+                {{ form.supply_contract }}
+                {% for error in form.supply_contract.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group-card">
+                <label class="form-label">Дата отгрузки с завода</label>
+                {{ form.shipping_date }}
+                {% for error in form.shipping_date.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group-card">
+                <label class="form-label">Грузополучатель (конечный потребитель)</label>
+                {{ form.consignee }}
+                {% for error in form.consignee.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group-card">
+                <label class="form-label">Адрес поставки (эксплуатации)</label>
+                {{ form.delivery_address }}
+                {% for error in form.delivery_address.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group-card">
+                <label class="form-label">Комплектация (доп. опции)</label>
+                {{ form.equipment }}
+                {% for error in form.equipment.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group-card">
+                <label class="form-label">Клиент</label>
+                {{ form.client }}
+                {% for error in form.client.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group-card">
+                <label class="form-label">Сервисная компания</label>
+                {{ form.service_company }}
+                {% for error in form.service_company.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div style="display:flex; gap:12px; align-items:center; margin-top:16px;">
+                <button type="submit" class="login-submit-btn" style="flex: 1;">
+                    <span>{% if form.instance.pk %}Сохранить изменения{% else %}Добавить машину{% endif %}</span>
+                    <span class="btn-arrow">→</span>
+                </button>
+
+                <a href="{% url 'catalog:cabinet' %}?tab=machines"
+                   class="login-submit-btn"
+                   style="flex: 0 0 auto; padding: 12px 18px; text-decoration:none; justify-content:center;">
+                    <span>Отмена и возврат  без сохранения</span>
+                </a>
+            </div>
+        </form>
+    </div>
+</main>
+{% endblock %}

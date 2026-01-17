@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Мой Силант{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=PT+Astra+Sans:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        {% include 'partials/header.html' %}
+        
+        <main>
+            {% block content %}{% endblock %}
+        </main>
+        
+        {# футер можно отключать через переменную hide_footer #}
+        {% if not hide_footer %}
+            {% include 'partials/footer.html' %}
+        {% endif %}
+    </div>
+    
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

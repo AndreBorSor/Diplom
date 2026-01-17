@@ -1,0 +1,121 @@
+{% load static i18n account %}
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход в личный кабинет</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<div class="login-page">
+    <div class="login-wrapper">
+
+        <div class="login-left">
+            <div class="login-brand">
+                <div class="brand-logo">
+                    <div class="logo-circle"></div>
+                    <div class="logo-text">СИЛАНТ</div>
+                </div>
+                <h1>Личный кабинет Силант</h1>
+            </div>
+
+            <p class="brand-subtitle">
+                Отслеживайте технику, ТО и рекламации в одном окне.
+            </p>
+            <div class="brand-features">
+                <div class="feature">
+                    <div class="feature-icon">1</div>
+                    <div>История обслуживания и рекламаций по каждой машине.</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">2</div>
+                    <div>Разграничение прав: клиенты, сервисные компании, менеджеры.</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">3</div>
+                    <div>Быстрый поиск по заводскому номеру и отчётность.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="login-right">
+            <div class="login-card">
+                <div class="login-card-header">
+                    <h2>Войти в систему</h2>
+                    <p>Используйте учётную запись, выданную менеджером.</p>
+                </div>
+
+                {% if form.non_field_errors %}
+                    <div class="login-error">
+                        <div class="error-icon">!</div>
+                        <div class="error-message">
+                            <strong>Ошибка входа</strong>
+                            <p>{{ form.non_field_errors|join:", " }}</p>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <form method="post"
+                      action="{% url 'account_login' %}"
+                      class="login-form-card">
+                    {% csrf_token %}
+
+                    {% if redirect_field_value %}
+                        <input type="hidden"
+                               name="{{ redirect_field_name }}"
+                               value="{{ redirect_field_value }}">
+                    {% endif %}
+
+                    <div class="form-group-card">
+                        <label class="form-label" for="{{ form.login.id_for_label }}">
+                            <span class="label-icon">👤</span>
+                            <span>Имя пользователя</span>
+                        </label>
+                        {{ form.login }}
+                        {{ form.login.errors }}
+                    </div>
+
+                    <div class="form-group-card">
+                        <label class="form-label" for="{{ form.password.id_for_label }}">
+                            <span class="label-icon">🔒</span>
+                            <span>Пароль</span>
+                        </label>
+                        {{ form.password }}
+                        {{ form.password.errors }}
+                    </div>
+
+                    <div class="form-options-card">
+                        <label class="checkbox-card">
+                            {{ form.remember }}
+                            <span class="checkbox-custom"></span>
+                            <span class="checkbox-text">Запомнить меня</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="login-submit-btn">
+                        <span class="btn-text">Войти</span>
+                        <span class="btn-arrow">→</span>
+                    </button>
+                </form>
+
+                <div class="login-card-footer">
+                    <div class="login-info">
+                        <div class="info-icon">ℹ️</div>
+                        <div class="info-content">
+                            <p>Если вы забыли пароль, обратитесь к администратору системы.</p>
+                            <p>Доступ к системе выдаёт менеджер сервисной компании.</p>
+                        </div>
+                    </div>
+                    <div class="login-support">
+                        <p>Нужна помощь? Напишите на <strong>support@example.com</strong></p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

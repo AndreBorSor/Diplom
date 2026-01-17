@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}ТО - Мой Силант{% endblock %}
+
+{% block content %}
+<main>
+    <div class="cabinet-header">
+        <h2>{% if form.instance.pk %}Редактирование ТО{% else %}Добавление ТО{% endif %}</h2>
+        <p>Форма для внесения и изменения данных о техническом обслуживании</p>
+    </div>
+
+    <div class="table-container" style="max-height:none;">
+        <form method="post" class="login-form-card" style="max-width: 700px; margin: 0 auto;">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="login-error">
+                    <div class="error-icon">!</div>
+                    <div class="error-message">
+                        <strong>Ошибка сохранения</strong>
+                        <p>{{ form.non_field_errors }}</p>
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="form-group-card">
+                <label class="form-label">Машина</label>
+                {{ form.machine }}
+                {% for error in form.machine.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group-card">
+                <label class="form-label">Вид ТО</label>
+                {{ form.type }}
+                {% for error in form.type.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group-card">
+                <label class="form-label">Дата проведения ТО</label>
+                {{ form.date }}
+                {% for error in form.date.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group-card">
+                <label class="form-label">Наработка, м/час</label>
+                {{ form.operating_time }}
+                {% for error in form.operating_time.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group-card">
+                <label class="form-label">№ заказ-наряда</label>
+                {{ form.order_number }}
+                {% for error in form.order_number.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group-card">
+                <label class="form-label">Дата заказ-наряда</label>
+                {{ form.order_date }}
+                {% for error in form.order_date.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group-card">
+                <label class="form-label">Сервисная компания</label>
+                {{ form.service_company }}
+                {% for error in form.service_company.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div style="display:flex; gap:12px; align-items:center; margin-top:16px;">
+                <button type="submit" class="login-submit-btn" style="flex: 1;">
+                    <span>{% if form.instance.pk %}Сохранить изменения{% else %}Добавить ТО{% endif %}</span>
+                    <span class="btn-arrow">→</span>
+                </button>
+
+                <a href="{% url 'catalog:cabinet' %}?tab=maintenances"
+                   class="login-submit-btn"
+                   style="flex: 0 0 auto; padding: 12px 18px; text-decoration:none; justify-content:center;">
+                    <span>Отмена и возврат без сохранения</span>
+                </a>
+            </div>
+        </form>
+    </div>
+</main>
+{% endblock %}

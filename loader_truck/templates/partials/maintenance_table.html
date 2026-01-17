@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Информация о ТО - Мой Силант{% endblock %}
+
+{% block content %}
+<main>
+    <div class="cabinet-header">
+        <h2>Информация о проведённом ТО</h2>
+        <p>Детальная информация о техническом обслуживании Вашей техники</p>
+    </div>
+
+    <div class="page-nav">
+        {# переход назад на 2-ю страницу (конкретная машина, вкладка ТО) #}
+        <a href="{% url 'catalog:machine-detail' machine.pk %}?tab=maintenances" class="btn-back">
+            ← К машине и списку ТО
+        </a>
+    </div>
+
+    <div class="table-controls" style="margin-top: 8px; margin-bottom: 8px;">
+        <div class="detail-header-left">
+            <div class="form-group-card" style="max-width: 260px;">
+                <label class="form-label">Машина</label>
+                <div class="form-input" style="background-color:#f5f5f5;">
+                    {{ machine }}
+                </div>
+            </div>
+        </div>
+        <div class="detail-header-right">
+            <div class="form-group-card" style="max-width: 260px;">
+                <label class="form-label">Заводской номер</label>
+                <div class="form-input" style="background-color:#f5f5f5;">
+                    {{ machine.factory_number }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <tbody>
+            <tr>
+                <th>Дата ТО</th>
+                <td>{{ maintenance.date|date:"d.m.Y" }}</td>
+            </tr>
+            <tr>
+                <th>Вид ТО</th>
+                <td>{{ maintenance.type }}</td>
+            </tr>
+            <tr>
+                <th>Наработка, м/час</th>
+                <td>{{ maintenance.operating_time }}</td>
+            </tr>
+            <tr>
+                <th>№ заказ-наряда</th>
+                <td>{{ maintenance.order_number }}</td>
+            </tr>
+            <tr>
+                <th>Дата заказ-наряда</th>
+                <td>{{ maintenance.order_date|date:"d.m.Y" }}</td>
+            </tr>
+            <tr>
+                <th>Сервисная компания</th>
+                <td>{{ maintenance.service_company }}</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    {# Блок с описанием вида ТО из справочника (аналог 3-й схемы с текстом "Описание") #}
+    {% if maintenance.type.description %}
+        <div class="horizontal-table-container" style="margin-top: 16px;">
+            <h3>Описание вида ТО</h3>
+            <div class="form-input" style="background-color:#f5f5f5; white-space: pre-wrap;">
+                {{ maintenance.type.description }}
+            </div>
+        </div>
+    {% endif %}
+</main>
+{% endblock %}
